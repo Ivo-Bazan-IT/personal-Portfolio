@@ -1,11 +1,17 @@
 import { BaseComponent } from '../core/BaseComponent.js';
 
-/** Clave pública de Web3Forms (web3forms.com). Es segura de exponer en el frontend. */
-const WEB3FORMS_ACCESS_KEY = 'c5b7d741-602e-40a5-9c58-4f1d2f26e5f4';
-const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+/**
+ * Endpoint del backend propio (Nodemailer + SMTP).
+ * Cambia esta URL cuando despliegues el backend en producción.
+ * También se puede sobrescribir desde window.API_URL.
+ */
+const API_ENDPOINT = (typeof window !== 'undefined' && window.API_URL)
+  ? `${window.API_URL}/api/contact`
+  : 'http://localhost:5000/api/contact';
 
 /**
- * Componente de formulario de contacto. Envía los datos por mail a través de Web3Forms.
+ * Componente de formulario de contacto. Envía los datos al backend propio
+ * por SMTP con Nodemailer, en lugar de depender de Web3Forms.
  */
 export class ContactForm extends BaseComponent {
     constructor(formId) {
@@ -28,14 +34,11 @@ export class ContactForm extends BaseComponent {
         btn.classList.add('opacity-90');
 
         const payload = Object.fromEntries(new FormData(this.form));
-        payload.access_key = WEB3FORMS_ACCESS_KEY;
-        payload.subject = `Nuevo mensaje del portfolio de ${payload.name}`;
-        payload.from_name = 'Portfolio';
 
         try {
-            const response = await fetch(WEB3FORMS_ENDPOINT, {
+            const response = await fetch(API_ENDPOINT, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
             const result = await response.json();
